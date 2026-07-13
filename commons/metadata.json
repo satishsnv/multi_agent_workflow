@@ -1,0 +1,157 @@
+{
+    "metadata": {
+        "dialect": "PostgreSQL",
+        "database": "ecommerce",
+
+        "tables": [
+            {
+                "name": "customers",
+                "description": "Stores customer information",
+
+                "primary_key": "customer_id",
+
+                "columns": [
+                    {
+                        "name": "customer_id",
+                        "type": "BIGINT",
+                        "description": "Unique customer identifier"
+                    },
+                    {
+                        "name": "first_name",
+                        "type": "VARCHAR",
+                        "description": "Customer first name"
+                    },
+                    {
+                        "name": "last_name",
+                        "type": "VARCHAR",
+                        "description": "Customer last name"
+                    },
+                    {
+                        "name": "email",
+                        "type": "VARCHAR",
+                        "description": "Email address"
+                    },
+                    {
+                        "name": "city",
+                        "type": "VARCHAR",
+                        "description": "Customer city"
+                    },
+                    {
+                        "name": "state",
+                        "type": "VARCHAR",
+                        "description": "Customer state"
+                    },
+                    {
+                        "name": "created_at",
+                        "type": "TIMESTAMP",
+                        "description": "Customer registration date"
+                    }
+                ]
+            },
+
+            {
+                "name": "orders",
+                "description": "Customer orders",
+
+                "primary_key": "order_id",
+
+                "columns": [
+                    {
+                        "name": "order_id",
+                        "type": "BIGINT"
+                    },
+                    {
+                        "name": "customer_id",
+                        "type": "BIGINT",
+                        "foreign_key": "customers.customer_id"
+                    },
+                    {
+                        "name": "order_date",
+                        "type": "TIMESTAMP"
+                    },
+                    {
+                        "name": "total_amount",
+                        "type": "NUMERIC"
+                    },
+                    {
+                        "name": "status",
+                        "type": "VARCHAR",
+                        "allowed_values": [
+                            "PENDING",
+                            "SHIPPED",
+                            "DELIVERED",
+                            "CANCELLED"
+                        ]
+                    }
+                ]
+            },
+
+            {
+                "name": "products",
+
+                "primary_key": "product_id",
+
+                "columns": [
+                    {
+                        "name": "product_id",
+                        "type": "BIGINT"
+                    },
+                    {
+                        "name": "product_name",
+                        "type": "VARCHAR"
+                    },
+                    {
+                        "name": "category",
+                        "type": "VARCHAR"
+                    },
+                    {
+                        "name": "brand",
+                        "type": "VARCHAR"
+                    },
+                    {
+                        "name": "price",
+                        "type": "NUMERIC"
+                    }
+                ]
+            }
+        ],
+
+        "relationships": [
+            {
+                "from": "orders.customer_id",
+                "to": "customers.customer_id"
+            },
+            {
+                "from": "order_items.order_id",
+                "to": "orders.order_id"
+            },
+            {
+                "from": "order_items.product_id",
+                "to": "products.product_id"
+            }
+        ],
+
+        "business_rules": [
+            "Revenue = SUM(order_items.quantity * unit_price)",
+            "Cancelled orders should not be included in revenue",
+            "Active customer = customer having at least one delivered order"
+        ],
+
+        "synonyms": {
+            "customer": ["client", "buyer", "user"],
+            "product": ["item", "sku"],
+            "revenue": ["sales", "turnover"],
+            "order": ["purchase"]
+        },
+
+        "sql_rules": [
+            "Use PostgreSQL syntax",
+            "Use ILIKE for case-insensitive search",
+            "Use DATE_TRUNC for date aggregation",
+            "Use LIMIT",
+            "Never use SELECT *",
+            "Use explicit JOIN conditions",
+            "Return only requested columns"
+        ]
+    }
+}
